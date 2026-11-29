@@ -1,4 +1,4 @@
-usuario,passwword
-standard_user,secret_sauce
-admin,admin123
-lucila,123
+usuario,password,tipo_usuario
+standard_user,secret_sauce,True
+admin,admin123,False
+lucila,123,False
