@@ -1,10 +1,16 @@
 import csv
 import json
+import pathlib
 
-def leer_usuarios_csv():
-    with open('data/users.csv',newline='') as file:
+DATA_DIR = pathlib.Path(__file__).resolve().parent.parent / "data"
+
+
+def read_users_csv():
+    with open(DATA_DIR / "users.csv", newline="", encoding="utf-8") as file:
         reader = csv.DictReader(file)
         return list(reader)
 
-data=leer_usuarios_csv()
-print(data)
+
+def read_productos_json():
+    with open(DATA_DIR / "products.json", encoding="utf-8") as file:
+        return json.load(file)
