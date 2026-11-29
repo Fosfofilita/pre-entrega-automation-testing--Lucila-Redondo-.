@@ -1,100 +1,123 @@
-# Automatizacion QA - Sauce Demo
+# Automatización QA - Sauce Demo
 
-## Proposito del proyecto
-Proyecto de automatizacion de pruebas para el sitio demo https://www.saucedemo.com/.
-Cubre pruebas de **interfaz web (UI)**, pruebas de **API** y escenarios **BDD**, con
-reportes HTML, capturas de pantalla automaticas ante fallos y logs de cada ejecucion.
+## Propósito
 
-## Tecnologias usadas
+Proyecto de automatización de pruebas sobre el sitio demo [saucedemo.com](https://www.saucedemo.com/).
+Incluye pruebas de **interfaz web (UI)**, pruebas de **API** y escenarios **BDD**, con reportes HTML,
+capturas de pantalla cuando un test falla y registros (logs) de cada ejecución.
+
+## Tecnologías
+
 - Python
 - Selenium WebDriver
-- Pytest (+ pytest-html, pytest-check, pytest-rerunfailures)
+- Pytest (con pytest-html, pytest-check y pytest-rerunfailures)
+- Requests (pruebas de API)
 - Behave (BDD)
-- Requests (tests de API)
-- Git / GitHub Actions (opcional)
+- Git y GitHub Actions
 
 ## Estructura del proyecto
 
 ```
-├── conftest.py              # fixtures (driver, base_url, headers) + screenshots al fallar
-├── pytest.ini               # configuracion de pytest y del reporte HTML
-├── requirements.txt         # dependencias
-├── pages/                   # Page Objects: login_page, inventory_page, cart_page
-├── tests/                   # test_login, test_inventory, test_cart, test_api
-├── features/                # BDD con Behave (login.feature + steps)
-├── data/                    # datos de prueba: users.csv, products.json
-├── utils/                   # reader (CSV/JSON), logger, driver_factory
-└── .github/workflows/       # CI con GitHub Actions (opcional)
+├── conftest.py          # Fixtures de pytest y capturas de pantalla al fallar
+├── pytest.ini           # Configuración de pytest y del reporte
+├── requirements.txt     # Dependencias
+├── pages/               # Page Objects (una clase por página)
+├── tests/               # Pruebas de UI y de API
+├── features/            # Escenarios BDD (Behave)
+├── data/                # Datos de prueba (users.csv y products.json)
+├── utils/               # Lectura de datos, logger y creación del navegador
+└── .github/workflows/   # Integración continua (opcional)
 ```
 
-- **pages/**: cada clase representa una pagina y expone acciones (`login`, `agregar_producto`, etc.).
-- **tests/**: solo contienen la logica de la prueba y las assertions; no buscan elementos directamente.
+- **pages/**: cada clase representa una página (login, inventario, carrito) y contiene sus acciones.
+- **tests/**: solo tienen la lógica de la prueba y las validaciones. No buscan elementos directamente.
 - **data/**: los datos de prueba se leen desde archivos externos (CSV y JSON).
 
-## Como instalar las dependencias
+## Instalación
+
+1. Crear y activar un entorno virtual:
+
+   ```
+   python -m venv venv
+   venv\Scripts\activate
+   ```
+
+   En Linux o macOS: `source venv/bin/activate`
+
+2. Instalar las dependencias:
+
+   ```
+   python -m pip install -r requirements.txt
+   ```
+
+Se necesita tener instalado Google Chrome.
+
+## Cómo ejecutar las pruebas
 
 ```
-python -m venv venv
-venv\Scripts\activate        # Windows
-source venv/bin/activate     # Linux / macOS
-pip install -r requirements.txt
+python -m pytest
 ```
 
-## Como ejecutar las pruebas
+Otras opciones:
+
+| Comando | Qué hace |
+|---|---|
+| `python -m pytest tests/test_login.py` | Corre un solo archivo |
+| `python -m pytest --browser firefox` | Usa Firefox en lugar de Chrome |
+| `behave` | Corre los escenarios BDD |
+
+Por defecto el navegador se ejecuta sin ventana visible. Para verlo:
+`$env:HEADLESS="false"; python -m pytest` (PowerShell).
+
+### Pruebas de API
+
+Usan [reqres.in](https://reqres.in), que requiere una API key gratuita. Se crea en
+https://reqres.in/signup y se carga como variable de entorno antes de correr los tests:
 
 ```
-pytest                       # UI + API (Chrome headless por defecto)
-pytest --browser firefox     # usando Firefox
-pytest tests/test_login.py   # un solo archivo
-behave                       # escenarios BDD
+$env:REQRES_API_KEY="tu_api_key"        # PowerShell
+export REQRES_API_KEY="tu_api_key"      # Linux / macOS
 ```
 
-Para ver el navegador mientras corre (sin headless):
-`HEADLESS=false pytest` (en PowerShell: `$env:HEADLESS="false"; pytest`).
-
-### Tests de API
-Usan https://reqres.in y requieren una API key en la variable de entorno `REQRES_API_KEY`.
-Si no esta definida, esos tests se saltean (aparecen como *skipped* en el reporte).
-
-```
-$env:REQRES_API_KEY="tu_key"     # PowerShell
-export REQRES_API_KEY="tu_key"   # Linux / macOS
-```
+Si la variable no está definida, los tests de API se saltean (aparecen como *skipped*).
+La key no se guarda en el código para no subirla al repositorio.
 
 ## Casos de prueba
 
 | Tipo | Caso |
 |---|---|
-| UI | Login exitoso (`standard_user`) |
-| UI (negativo) | Login invalido: usuarios `admin` y `lucila` muestran el mensaje de error |
-| UI | Logout: el usuario vuelve a la pagina de login |
-| UI | Inventario: cantidad de productos, nombre/precio del primer producto, menu y filtro visibles |
+| UI | Login exitoso con `standard_user` |
+| UI (negativo) | Login inválido: muestra el mensaje de error |
+| UI | Logout: vuelve a la página de login |
+| UI | Inventario: productos, nombre y precio del primero, menú y filtro |
 | UI | Ordenar productos por precio de menor a mayor |
-| UI | Agregar un producto al carrito y verificar nombre y precio contra `products.json` |
-| UI | Agregar varios productos (Onesie y Bike Light) y verificar el carrito |
-| API | GET de usuario (200), POST de usuario (201), DELETE de usuario (204) |
-| API (error) | GET de usuario inexistente (404) |
-| BDD | Login exitoso y login invalido con distintas credenciales (Scenario Outline) |
+| UI | Agregar un producto al carrito y verificar nombre y precio |
+| UI | Agregar varios productos y verificar el carrito |
+| API | GET, POST y DELETE de usuarios |
+| API (error) | GET de un usuario inexistente (404) |
+| BDD | Login exitoso e inválido con distintas credenciales |
 
-## Como interpretar los reportes generados
+## Cómo interpretar los reportes
 
-**Reporte HTML (`reports/report.html`)** — abrirlo en el navegador.
-- Arriba se ve el resumen: cantidad de tests ejecutados y cuantos fueron *Passed*, *Failed*, *Skipped*, etc.
-- La tabla lista cada test con su **resultado** (Passed / Failed / Skipped / Rerun), su **duracion** y su nombre.
-- Al expandir una fila (clic en el test) se ve el detalle: el traceback del error si fallo y,
-  en los tests de UI fallidos, la **captura de pantalla** del momento del fallo.
-- Un test *Skipped* en `test_api.py` significa que falta definir `REQRES_API_KEY`.
-- *Rerun* indica que el test fallo y se reintento automaticamente (hasta 2 veces).
+**Reporte HTML — `reports/report.html`** (abrirlo en el navegador)
 
-**Capturas de pantalla (`reports/screenshots/`)** — se guardan solo cuando un test falla.
-El nombre incluye fecha, hora y nombre del test, por ejemplo:
-`20261129_021530_test_login[admin].png`.
+- Arriba muestra el resumen: cuántos tests pasaron (*Passed*), fallaron (*Failed*) o se saltearon (*Skipped*).
+- La tabla lista cada test con su resultado y su duración.
+- Al hacer clic en un test fallido se ve el error y la captura de pantalla del momento del fallo.
+- *Rerun* significa que el test falló y se reintentó automáticamente.
 
-**Logs (`logs/log_<fecha>_<hora>.log`)** — un archivo por ejecucion con los pasos clave de cada
-test. Los niveles `INFO` muestran el avance y `ERROR` incluye el traceback cuando algo falla,
-lo que ayuda a ubicar en que paso se produjo el problema.
+**Capturas — `reports/screenshots/`**
 
-## Integracion continua (opcional)
-El workflow `.github/workflows/tests.yml` ejecuta las pruebas en cada push a `main` y guarda
-la carpeta `reports/` como artefacto. Para los tests de API hay que cargar el secret
-`REQRES_API_KEY` en GitHub (Settings > Secrets and variables > Actions).
+Se guardan solo cuando un test de UI falla. El nombre incluye fecha, hora y nombre del test,
+por ejemplo: `20261129_021530_test_login[admin].png`.
+
+**Logs — `logs/`**
+
+Se crea un archivo por ejecución con los pasos de cada test. Las líneas `INFO` muestran el avance
+y las líneas `ERROR` muestran en qué paso falló una prueba.
+
+## Integración continua (opcional)
+
+El archivo `.github/workflows/tests.yml` ejecuta las pruebas en cada push a `main` y guarda
+los reportes como artefacto. Para los tests de API hay que cargar el secret `REQRES_API_KEY`
+en GitHub (Settings > Secrets and variables > Actions).
